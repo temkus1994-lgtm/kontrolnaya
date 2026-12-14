@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Контрольная: Механические колебания (11 класс)</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#273449; --accent:#38bdf8;
+    --good:#22c55e; --bad:#ef4444; --text:#e2e8f0; --muted:#94a3b8;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:linear-gradient(160deg,#0f172a,#1e293b 60%,#0f172a);
+    color:var(--text); min-height:100vh; padding:20px;
+  }
+  .wrap{max-width:860px;margin:0 auto}
+  header{
+    display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+    justify-content:space-between;margin-bottom:18px;
+  }
+  h1{font-size:1.35rem;margin:0;line-height:1.3}
+  h1 span{color:var(--accent)}
+  .timer{
+    background:var(--card);border:1px solid #334155;border-radius:12px;
+    padding:8px 16px;font-variant-numeric:tabular-nums;font-size:1.1rem;
+    font-weight:600;letter-spacing:.5px;
+  }
+  .timer.warn{color:#fbbf24;border-color:#fbbf24}
+  .timer.danger{color:var(--bad);border-color:var(--bad);animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.55}}
+  .progress{height:6px;background:#334155;border-radius:99px;overflow:hidden;margin-bottom:18px}
+  .progress>div{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#22c55e);transition:width .3s}
+  .task{
+    background:var(--card);border:1px solid #334155;border-radius:16px;
+    padding:18px 20px;margin-bottom:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);
+    animation:fade .35s ease;
+  }
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .task-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .num{
+    background:var(--accent);color:#0f172a;font-weight:700;border-radius:8px;
+    padding:2px 10px;font-size:.85rem;
+  }
+  .pts{color:var(--muted);font-size:.8rem}
+  .text{font-size:1.02rem;line-height:1.55;margin-bottom:12px;white-space:pre-wrap}
+  textarea,input[type=text],input[type=email]{
+    width:100%;background:var(--card2);border:1px solid #475569;border-radius:10px;
+    color:var(--text);padding:10px 12px;font-size:1rem;font-family:inherit;resize:vertical;
+  }
+  textarea:focus,input:focus{outline:2px solid var(--accent);border-color:transparent}
+  button{
+    cursor:pointer;border:none;border-radius:10px;padding:10px 18px;
+    font-size:.95rem;font-weight:600;transition:.2s;
+  }
+  .finish{background:var(--good);color:#052e16}
+  .finish:hover{background:#4ade80}
+  .new{background:#6366f1;color:#fff}
+  .new:hover{background:#818cf8}
+  .hidden{display:none!important}
+  .note{color:var(--muted);font-size:.85rem;margin-bottom:16px;line-height:1.5}
+  .note b{color:#fbbf24}
+  .footer-bar{
+    position:sticky;bottom:0;background:rgba(15,23,42,.92);backdrop-filter:blur(6px);
+    border-top:1px solid #334155;padding:14px 0;margin-top:20px;
+    display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .login{
+    max-width:520px;margin:40px auto;background:var(--card);
+    border:1px solid #334155;border-radius:18px;padding:28px;
+    box-shadow:0 10px 40px rgba(0,0,0,.4);
+  }
+  .login h2{margin:0 0 8px;font-size:1.3rem}
+  .login p{color:var(--muted);font-size:.9rem;margin:0 0 20px;line-height:1.5}
+  .login label{display:block;font-size:.85rem;color:var(--muted);margin:14px 0 6px}
+  .login .err{color:var(--bad);font-size:.85rem;margin-top:8px;min-height:18px}
+  .login button{width:100%;margin-top:18px;background:var(--accent);color:#0f172a;padding:12px}
+  .prev{
+    margin-top:18px;background:var(--card2);border-left:3px solid var(--accent);
+    border-radius:8px;padding:12px 14px;font-size:.9rem;line-height:1.5;
+  }
+  .prev b{color:#7dd3fc}
+  .final{
+    background:var(--card);border:1px solid #334155;border-radius:18px;
+    padding:28px;text-align:center;margin-bottom:16px;
+  }
+  .final h2{margin:0 0 6px}
+  .final .big{font-size:2.4rem;font-weight:800;color:var(--accent);margin:10px 0}
+  .final .mark{
+    font-size:3.4rem;font-weight:900;color:var(--good);line-height:1;
+    margin:10px 0 4px;
+  }
+  .final .mark-label{font-size:.85rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+  .final p{color:var(--muted);font-size:.9rem;margin:6px 0}
+  .sent{font-size:.9rem;margin-top:14px}
+  .sent.ok{color:var(--good)}
+  .sent.fail{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ================= ЭКРАН ВХОДА ================= -->
+<div id="loginScreen" class="login">
+  <h2>Вход на контрольную работу</h2>
+  <p>Глава 5. Механические колебания • 11 класс • 30 минут.<br>
+  Введите ФИ и учебную почту — ваши ответы и результат придут учителю.</p>
+
+  <label for="fio">Фамилия и имя</label>
+  <input type="text" id="fio" placeholder="Иванов Иван" autocomplete="name">
+
+  <label for="email">Учебная почта</label>
+  <input type="email" id="email" placeholder="ivanov@school.ru" autocomplete="email">
+
+  <div class="err" id="loginErr"></div>
+  <button onclick="enter()">Начать работу →</button>
+
+  <div id="prevResult" class="prev hidden"></div>
+</div>
+
+<!-- ================= ЭКРАН РАБОТЫ ================= -->
+<div id="appScreen" class="hidden">
+
+  <header>
+    <h1>Контрольная работа<br><span>Глава 5. Механические колебания</span><br>
+    <small style="font-weight:400;color:var(--muted);font-size:.8rem" id="whoami"></small></h1>
+    <div class="timer" id="timer">30:00</div>
+  </header>
+
+  <div class="note">
+    <b>Важно:</b> задания каждый раз разные — числа генерируются заново, порядок перемешивается.
+    Решайте самостоятельно и пишите ответы развёрнуто. После «Завершить и отправить» ответы уйдут учителю,
+    и вы увидите свою оценку.
+  </div>
+
+  <div class="progress"><div id="bar"></div></div>
+
+  <div id="tasks"></div>
+
+  <div class="footer-bar">
+    <div style="color:var(--muted);font-size:.9rem">Ответов введено: <b id="answeredCount" style="color:var(--accent)">0</b> / <span id="totalTasks">0</span></div>
+    <div style="display:flex;gap:10px">
+      <button class="new" onclick="start()">🔄 Новый набор</button>
+      <button class="finish" onclick="finish(false)">Завершить и отправить</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================= ЭКРАН ИТОГА ================= -->
+<div id="finalScreen" class="hidden">
+  <div class="final">
+    <h2>Работа завершена</h2>
+    <p id="finalWho"></p>
+    <div class="big" id="finalScore">0 / 0</div>
+    <div class="mark-label">Ваша оценка</div>
+    <div class="mark" id="finalMark">—</div>
+    <p id="finalDate"></p>
+    <p id="finalSent" class="sent"></p>
+    <button class="new" style="margin-top:18px" onclick="location.reload()">Пройти ещё раз</button>
+  </div>
+</div>
+
+</div>
+
+<!-- ================= EmailJS ================= -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  // === НАСТРОЙКИ EMAILJS — ЗАМЕНИТЕ НА СВОИ ===
+  const EMAILJS_PUBLIC_KEY  = "ВСТАВЬТЕ_PUBLIC_KEY";
+  const EMAILJS_SERVICE_ID  = "ВСТАВЬТЕ_SERVICE_ID";
+  const EMAILJS_TEMPLATE_ID = "ВСТАВЬТЕ_TEMPLATE_ID";
+
+  emailjs.init(EMAILJS_PUBLIC_KEY);
+</script>
+
+<script>
+/* ============================================================
+   БАНК ЗАДАНИЙ (21 штука, с проверкой для автооценки)
+   check() используется ТОЛЬКО при завершении — ученику не виден
+   ============================================================ */
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+
+const tasks = [
+
+()=>{
+  const N = pick([20,24,30,36,40,45,50]);
+  const t = pick([30,40,50,60,90]);
+  const T = t/N, nu = N/t;
+  return { pts:2,
+    text:`Маятник за ${t} с совершает ${N} полных колебаний. Определите период и частоту колебаний.`,
+    check:(v)=>{
+      const vals = (v.match(/-?\d+[.,]?\d*/g)||[]).map(x=>parseFloat(x.replace(',','.')));
+      return vals.some(x=>Math.abs(x-T)<0.05) && vals.some(x=>Math.abs(x-nu)<0.05);
+    }};
+},
+
+()=>{
+  const m = pick([0.1,0.2,0.3,0.4,0.5]);
+  const k = pick([20,40,50,80,100]);
+  const T = 2*Math.PI*Math.sqrt(m/k);
+  return { pts:3,
+    text:`Груз массой ${m*1000} г подвешен на пружине жёсткостью ${k} Н/м. Определите период собственных колебаний пружинного маятника.`,
+    check:(v)=>{
+      const nums = (v.match(/-?\d+[.,]?\d*/g)||[]).map(x=>parseFloat(x.replace(',','.')));
+      return nums.some(x=>Math.abs(x-T)<0.05);
+    }};
+},
+
+()=>{
+  const l = pick([0.5,1,1.5,2,2.5]);
+  const T = 2*Math.PI*Math.sqrt(l/9.8);
+  return { pts:3,
+    text:`Математический маятник имеет длину ${l} м. Определите период его колебаний. Примите g = 9,8 м/с².`,
+    check:(v)=>{
+      const nums = (v.match(/-?\d+[.,]?\d*/g)||[]).map(x=>parseFloat(x.replace(',','.')));
+      return nums.some(x=>Math.abs(x-T)<0.1);
+    }};
+},
+
+()=>{
+  const A = pick([2,3,4,5,6,8]);
+  const T = pick([0.5,1,2,4]);
+  const w = 2*Math.PI/T;
+  return { pts:2,
+    text:`Амплитуда колебаний груза равна ${A} см, период — ${T} с. В начальный момент груз находился в положении максимального отклонения (в положительном направлении). Запишите уравнение колебаний x(t).`,
+    check:(v)=>{
+      const s = v.toLowerCase().replace(/\s/g,'').replace(',','.');
+      const hasA = s.includes((A/100).toString()) || s.includes((A/100).toFixed(2)) || s.includes(String(A));
+      const hasW = s.includes(w.toFixed(1)) || s.includes(w.toFixed(2)) || s.includes(String(Math.round(w)));
+      return hasA && hasW && s.includes('cos');
+    }};
+},
+
+()=>{
+  const variant = pick(['m_up','k_up','l_up','l_down']);
+  let text, expected;
+  if(variant==='m_up'){
+    const n = pick([4,9,16]);
+    text=`Во сколько раз изменится период колебаний пружинного маятника, если массу груза увеличить в ${n} раз? Ответ обоснуйте формулой.`;
+    expected = Math.sqrt(n);
+  } else if(variant==='k_up'){
+    const n = pick([4,9,16]);
+    text=`Во сколько раз изменится период колебаний пружинного маятника, если жёсткость пружины увеличить в ${n} раз? Ответ обоснуйте формулой.`;
+    expected = Math.sqrt(n);
+  } else if(variant==='l_up'){
+    const n = pick([4,9,16,25]);
+    text=`Во сколько раз изменится период колебаний математического маятника, если длину нити увеличить в ${n} раз? Ответ обоснуйте формулой.`;
+    expected = Math.sqrt(n);
+  } else {
+    const n = pick([4,9,16]);
+    text=`Во сколько раз изменится период колебаний математического маятника, если длину нити уменьшить в ${n} раз? Ответ обоснуйте формулой.`;
+    expected = Math.sqrt(n);
+  }
+  return { pts:3, text,
+    check:(v)=>{
+      const s = v.toLowerCase();
+      const nums=(v.match(/-?\d+[.,]?\d*/g)||[]).map(x=>parseFloat(x.replace(',','.')));
+      return nums.some(x=>Math.abs(x-expected)<0.2) || s.includes('корень') || s.includes('√');
+    }};
+},
+
+()=>{
+  const where = pick(['Луне','Марсе','высокогорье']);
+  return { pts:3,
+    text:`Математический маятник перенесли с Земли на ${where}, где ускорение свободного падения меньше. Как изменится период его колебаний? Ответ обоснуйте.`,
+    check:(v)=>{
+      const s=v.toLowerCase();
+      return (s.includes('увелич')||s.includes('больше')||s.includes('замедл')) && (s.includes('g')||s.includes('ускорен')||s.includes('тяжест'));
+    }};
+},
+
+()=>{
+  const variant = pick(['bridge','swing','glass']);
+  let text;
+  if(variant==='bridge'){
+    text=`Солдат, идущий по мосту, должен идти «не в ногу». С каким физическим явлением это связано? Чем опасна ситуация, если частота шагов совпадёт с собственной частотой колебаний моста?`;
+  } else if(variant==='swing'){
+    text=`Чтобы раскачать качели, их подталкивают в такт с собственными колебаниями. Объясните, какое физическое явление при этом используется и почему при «не в такт» раскачать качели не удаётся.`;
+  } else {
+    text=`Почему стеклянный бокал может разбиться от звука определённой частоты? Какое явление здесь проявляется?`;
+  }
+  return { pts:3, text, check:(v)=>v.toLowerCase().includes('резонанс') };
+},
+
+()=>{
+  const k = pick([50,100,200]);
+  const A = pick([2,4,5,10])/100;
+  const E = k*A*A/2;
+  return { pts:4,
+    text:`Груз на пружине жёсткостью ${k} Н/м оттянули на ${A*100} см от положения равновесия и отпустили.
+а) В каких точках траектории кинетическая энергия максимальна, а потенциальная равна нулю?
+б) В каких точках потенциальная энергия максимальна, а скорость равна нулю?
+в) Чему равна полная механическая энергия колебаний?`,
+    check:(v)=>{
+      const s=v.toLowerCase();
+      const nums=(v.match(/-?\d+[.,]?\d*/g)||[]).map(x=>parseFloat(x.replace(',','.')));
+      const hasEq = s.includes('равновес')||s.includes('x=0')||s.includes('нул');
+      const hasExt = s.includes('крайн')||s.includes('максимальн')||s.includes('амплитуд');
+      const hasE = nums.some(x=>Math.abs(x-E)<0.01);
+      return hasEq && hasExt && hasE;
+    }};
+},
+
+()=>{
+  return { pts:3,
+    text:`Математический маятник совершает свободные колебания без трения. Опишите, как в процессе движения меняются кинетическая и потенциальная энергии. В каких точках траектории каждая из них максимальна?`,
+    check:(v)=>{
+      const s=v.toLowerCase();
+      return (s.includes('кинетич')&&s.includes('потенц')) && (s.includes('равновес')||s.includes('крайн'));
+    }};
+},
+
+()=>{
+  const sets = [
+    `Дайте определения: а) механические колебания; б) амплитуда; в) период.`,
+    `Дайте определения: а) частота; б) циклическая частота; в) фаза колебаний.`,
+    `Дайте определения: а) свободные колебания; б) вынужденные колебания; в) резонанс.`,
+    `Дайте определения: а) затухающие колебания; б) автоколебания; в) математический маятник.`,
+    `Дайте определения: а) гармонические колебания; б) колебательная система; в) смещение.`
+  ];
+  return { pts:3, text:pick(sets), check:(v)=>v.trim().length>50 };
+},
+
+()=>{
+  const A = pick([0.1,0.2,0.3,0.4]);
+  const w = pick([2,4,5,10]);
+  const T = 2*Math.PI/w;
+  const vmax = A*w, amax = A*w*w;
+  return { pts:4,
+    text:`Уравнение колебаний: x = ${A}·sin(${w}πt) м. Определите:
+а) амплитуду, период и частоту колебаний;
+б) максимальную скорость и максимальное ускорение;
+в) смещение в момент t = 0,25 с.`,
+    check:(v)=>{
+      const nums=(v.match(/-?\d+[.,]?\d*/g)||[]).map(x=>parseFloat(x.replace(',','.')));
+      const hasA = nums.some(x=>Math.abs(x-A)<0.01);
+      const hasT = nums.some(x=>Math.abs(x-T)<0.15);
+      const hasV = nums.some(x=>Math.abs(x-vmax)<0.2);
+      const hasAm = nums.some(x=>Math.abs(x-amax)<1);
+      return hasA && hasT && (hasV||hasAm);
+    }};
+},
+
+()=>{
+  const lambda = pick([0.1,0.2,0.3,0.4]);
+  const T = pick([0.5,1,2]);
+  const beta = lambda/T;
+  const tau = 1/beta;
+  return { pts:4,
+    text:`Логарифмический декремент затухания λ = ${lambda}, период затухающих колебаний T = ${T} с. Определите коэффициент затухания β и время, за которое амплитуда уменьшится в e ≈ 2,72 раза.`,
+    check:(v)=>{
+      const nums=(v.match(/-?\d+[.,]?\d*/g)||[]).map(x=>parseFloat(x.replace(',','.')));
+      return nums.some(x=>Math.abs(x-beta)<0.02) && nums.some(x=>Math.abs(x-tau)<0.2);
+    }};
+},
+
+()=>{
+  return { pts:3,
+    text:`Маятник часов летом идёт точно, а зимой на холоде его ход нарушается: длина стержня при охлаждении уменьшается. Объясните, почему это происходит. Что нужно сделать, чтобы восстановить точность хода? Используйте формулу T = 2π√(l/g).`,
+    check:(v)=>{
+      const s=v.toLowerCase();
+      return (s.includes('длин')||s.includes('l')) && (s.includes('уменьш')||s.includes('сократ')) && (s.includes('период')||s.includes('t'));
+    }};
+},
+
+()=>{
+  const l1 = pick([1,2,4]);
+  const l2 = l1*4;
+  return { pts:2,
+    text:`Один математический маятник имеет длину ${l1} м, другой — ${l2} м. Во сколько раз отличаются их периоды колебаний? Ответ обоснуйте.`,
+    check:(v)=>{
+      const nums=(v.match(/-?\d+[.,]?\d*/g)||[]).map(x=>parseFloat(x.replace(',','.')));
+      return nums.some(x=>Math.abs(x-2)<0.15) || v.toLowerCase().includes('в 2');
+    }};
+},
+
+()=>{
+  const m = pick([0.2,0.4,0.5]);
+  const T = pick([0.4,0.5,1]);
+  const k = 4*Math.PI*Math.PI*m/(T*T);
+  return { pts:3,
+    text:`Период колебаний груза массой ${m*1000} г на пружине равен ${T} с. Определите жёсткость пружины.`,
+    check:(v)=>{
+      const nums=(v.match(/-?\d+[.,]?\d*/g)||[]).map(x=>parseFloat(x.replace(',','.')));
+      return nums.some(x=>Math.abs(x-k)<2);
+    }};
+},
+
+()=>{
+  return { pts:2,
+    text:`От каких величин зависит период колебаний математического маятника? Зависит ли он от массы груза и амплитуды (при малых колебаниях)? Ответ обоснуйте.`,
+    check:(v)=>{
+      const s=v.toLowerCase();
+      return (s.includes('длин')||s.includes('l')) && (s.includes('g')||s.includes('ускорен')) && (s.includes('не зав')||s.includes('не завис'));
+    }};
+},
+
+()=>{
+  const A = pick([0.05,0.1,0.15,0.2]);
+  const w = pick([2,4,6]);
+  const vmax = A*w, amax = A*w*w;
+  return { pts:3,
+    text:`Амплитуда колебаний точки равна ${A} м, циклическая частота ω = ${w} рад/с. Определите максимальную скорость и максимальное ускорение точки.`,
+    check:(v)=>{
+      const nums=(v.match(/-?\d+[.,]?\d*/g)||[]).map(x=>parseFloat(x.replace(',','.')));
+      return nums.some(x=>Math.abs(x-vmax)<0.05) && nums.some(x=>Math.abs(x-amax)<0.2);
+    }};
+},
+
+()=>{
+  return { pts:2,
+    text:`Чем отличаются свободные колебания от вынужденных? Приведите по одному примеру каждого вида.`,
+    check:(v)=>{
+      const s=v.toLowerCase();
+      return s.includes('свобод') && s.includes('вынужд') && (s.includes('внешн')||s.includes('сил'));
+    }};
+},
+
+()=>{
+  return { pts:2,
+    text:`Что такое резонанс? Приведите пример полезного использования резонанса и пример, когда с ним борются.`,
+    check:(v)=>{
+      const s=v.toLowerCase();
+      return s.includes('резонанс') && (s.includes('полез')||s.includes('использ')||s.includes('борьб')||s.includes('вред'));
+    }};
+},
+
+()=>{
+  const T = pick([0.2,0.25,0.5,1,2,4]);
+  const nu = 1/T;
+  return { pts:2,
+    text:`Период колебаний системы равен ${T} с. Определите частоту колебаний.`,
+    check:(v)=>{
+      const nums=(v.match(/-?\d+[.,]?\d*/g)||[]).map(x=>parseFloat(x.replace(',','.')));
+      return nums.some(x=>Math.abs(x-nu)<0.05);
+    }};
+},
+
+()=>{
+  return { pts:2,
+    text:`От каких величин зависит период колебаний пружинного маятника? Зависит ли он от амплитуды (при малых колебаниях)? Ответ обоснуйте формулой.`,
+    check:(v)=>{
+      const s=v.toLowerCase();
+      return (s.includes('масс')||s.includes('m')) && (s.includes('жёстк')||s.includes('жестк')||s.includes('k')) && (s.includes('не зав')||s.includes('не завис'));
+    }};
+}
+
+];
+
+/* ============================================================
+   СОСТОЯНИЕ
+   ============================================================ */
+const NUM_TASKS = 15;           // сколько заданий даём ученику
+let current = [];
+let timerId = null, timeLeft = 30*60;
+let user = { fio:'', email:'' };
+let finished = false;
+
+const LS_KEY = 'mk_control_results_v1';
+
+function loadResults(){
+  try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); }
+  catch(e){ return []; }
+}
+function saveResult(res){
+  const all = loadResults();
+  all.push(res);
+  localStorage.setItem(LS_KEY, JSON.stringify(all));
+}
+
+/* ============================================================
+   ВХОД
+   ============================================================ */
+function validEmail(e){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+}
+function enter(){
+  const fio = document.getElementById('fio').value.trim();
+  const email = document.getElementById('email').value.trim().toLowerCase();
+  const err = document.getElementById('loginErr');
+  err.textContent = '';
+
+  if(fio.split(/\s+/).filter(Boolean).length < 2){
+    err.textContent = 'Введите фамилию и имя (минимум два слова).';
+    return;
+  }
+  if(!validEmail(email)){
+    err.textContent = 'Введите корректную учебную почту (например, ivanov@school.ru).';
+    return;
+  }
+
+  user = { fio, email };
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  document.getElementById('whoami').textContent = fio + ' • ' + email;
+  start();
+}
+
+document.addEventListener('input', (e)=>{
+  if(e.target.id === 'email'){
+    const email = e.target.value.trim().toLowerCase();
+    const prevBox = document.getElementById('prevResult');
+    if(!validEmail(email)){ prevBox.classList.add('hidden'); return; }
+    const found = loadResults().filter(r=>r.email === email);
+    if(found.length){
+      const last = found[found.length-1];
+      prevBox.innerHTML = `<b>Ранее вы уже проходили:</b><br>
+        ${last.fio} — ${last.score ?? '—'}/${last.max ?? '—'} (оценка ${last.mark ?? '—'})<br>
+        <small style="color:var(--muted)">${new Date(last.date).toLocaleString('ru-RU')}</small>`;
+      prevBox.classList.remove('hidden');
+    } else {
+      prevBox.classList.add('hidden');
+    }
+  }
+});
+
+/* ============================================================
+   ЛОГИКА РАБОТЫ
+   ============================================================ */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function start(){
+  if(timerId) clearInterval(timerId);
+  finished = false;
+  timeLeft = 30*60;
+
+  const all = shuffle(tasks.map(fn=>fn()));
+  current = all.slice(0, Math.min(NUM_TASKS, all.length));
+
+  document.getElementById('totalTasks').textContent = current.length;
+  document.getElementById('answeredCount').textContent = 0;
+
+  const container = document.getElementById('tasks');
+  container.innerHTML = '';
+  current.forEach((task, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'task';
+    div.innerHTML = `
+      <div class="task-head">
+        <span class="num">Задание ${idx+1}</span>
+        <span class="pts">${task.pts} балл${task.pts===1?'':'а'}</span>
+      </div>
+      <div class="text">${task.text}</div>
+      <textarea rows="4" placeholder="Ваш ответ / решение..." data-idx="${idx}"></textarea>
+    `;
+    container.appendChild(div);
+  });
+
+  container.querySelectorAll('textarea').forEach(ta=>{
+    ta.addEventListener('input', updateAnswered);
+  });
+
+  timerId = setInterval(tick, 1000);
+  updateTimer();
+  updateProgress();
+}
+
+function updateAnswered(){
+  const tas = document.querySelectorAll('#tasks textarea');
+  let n = 0;
+  tas.forEach(ta=>{ if(ta.value.trim()) n++; });
+  document.getElementById('answeredCount').textContent = n;
+  const pct = current.length ? (n/current.length)*100 : 0;
+  document.getElementById('bar').style.width = pct + '%';
+}
+function updateProgress(){ updateAnswered(); }
+
+function tick(){
+  timeLeft--;
+  updateTimer();
+  if(timeLeft<=0){
+    clearInterval(timerId);
+    finish(true);
+  }
+}
+
+function updateTimer(){
+  const m = Math.floor(timeLeft/60);
+  const s = timeLeft%60;
+  const el = document.getElementById('timer');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.classList.remove('warn','danger');
+  if(timeLeft<=60) el.classList.add('danger');
+  else if(timeLeft<=300) el.classList.add('warn');
+}
+
+/* ============================================================
+   ЗАВЕРШЕНИЕ: автооценка + отправка на почту
+   ============================================================ */
+async function finish(auto){
+  if(finished) return;
+  finished = true;
+  if(timerId) clearInterval(timerId);
+
+  const date = new Date().toLocaleString('ru-RU');
+  const tas = document.querySelectorAll('#tasks textarea');
+
+  // Проверяем ответы (ученику не показываем по ходу, только итог)
+  let score = 0;
+  let maxScore = 0;
+  const detailsLines = [];
+
+  current.forEach((t, i) => {
+    const val = (tas[i]?.value || '').trim();
+    const ok = val ? !!t.check(val) : false;
+    if(ok) score += t.pts;
+    maxScore += t.pts;
+
+    detailsLines.push(
+      `--- Задание ${i+1} (${t.pts} б) ---\n` +
+      `${t.text}\n` +
+      `Ответ ученика: ${val || '(нет ответа)'}\n` +
+      `Результат: ${ok ? 'ВЕРНО' : 'НЕВЕРНО'}`
+    );
+  });
+
+  const total = maxScore || 1;
+  let mark = '2';
+  if(score >= 0.9*total) mark = '5';
+  else if(score >= 0.7*total) mark = '4';
+  else if(score >= 0.45*total) mark = '3';
+
+  const details = detailsLines.join('\n\n');
+
+  saveResult({ fio:user.fio, email:user.email, score, max:total, mark, date, auto:!!auto, details });
+
+  // Показываем итог ученику
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('finalScreen').classList.remove('hidden');
+  document.getElementById('finalWho').textContent = user.fio + ' • ' + user.email;
+  document.getElementById('finalScore').textContent = score + ' / ' + total;
+  document.getElementById('finalMark').textContent = mark;
+  document.getElementById('finalDate').textContent =
+    (auto ? '⏰ Время вышло. ' : '') + date;
+
+  const sentEl = document.getElementById('finalSent');
+
+  // Отправка письма учителю
+  try {
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+      fio: user.fio,
+      email: user.email,
+      date: date,
+      auto: auto ? 'да (время вышло)' : 'нет',
+      score: score,
+      max: total,
+      mark: mark,
+      details: details
+    });
+    sentEl.className = 'sent ok';
+    sentEl.textContent = '✉ Ответы и оценка отправлены учителю.';
+  } catch(e){
+    console.error('EmailJS error:', e);
+    sentEl.className = 'sent fail';
+    sentEl.textContent = '⚠ Не удалось отправить письмо. Покажите результат учителю.';
+  }
+}
+</script>
+</body>
+</html>
